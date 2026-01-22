@@ -5,6 +5,9 @@ package unifi
 
 import (
 	"context"
+	"fmt"
+	"log"
+	"os"
 )
 
 func (c *ApiClient) ListWLAN(ctx context.Context, site string) ([]WLAN, error) {
@@ -43,5 +46,7 @@ func (c *ApiClient) CreateWLAN(ctx context.Context, site string, d *WLAN) (*WLAN
 }
 
 func (c *ApiClient) UpdateWLAN(ctx context.Context, site string, d *WLAN) (*WLAN, error) {
+	log.Printf("[DEBUG go-unifi] UpdateWLAN called for ID=%s\n", d.ID)
+	fmt.Fprintf(os.Stderr, "[DEBUG go-unifi STDERR] UpdateWLAN ID=%s\n", d.ID)
 	return c.updateWLAN(ctx, site, d)
 }

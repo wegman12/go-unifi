@@ -3,6 +3,7 @@ package unifi
 import (
 	"context"
 	"fmt"
+	"os"
 	"slices"
 )
 
@@ -46,5 +47,12 @@ func (c *ApiClient) CreateNetwork(ctx context.Context, site string, d *Network) 
 }
 
 func (c *ApiClient) UpdateNetwork(ctx context.Context, site string, d *Network) (*Network, error) {
-	return c.updateNetwork(ctx, site, d)
+	fmt.Fprintf(os.Stderr, "[DEBUG go-unifi] UpdateNetwork called for ID=%s site=%s\n", d.ID, site)
+	result, err := c.updateNetwork(ctx, site, d)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "[DEBUG go-unifi] UpdateNetwork error: %v\n", err)
+	} else {
+		fmt.Fprintf(os.Stderr, "[DEBUG go-unifi] UpdateNetwork success, result ID=%s\n", result.ID)
+	}
+	return result, err
 }
