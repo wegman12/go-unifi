@@ -7,7 +7,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"os"
 	"strconv"
 
 	"github.com/ubiquiti-community/go-unifi/unifi/types"
@@ -654,7 +653,6 @@ func (c *ApiClient) updateNetwork(
 	site string,
 	d *Network,
 ) (*Network, error) {
-	fmt.Fprintf(os.Stderr, "[DEBUG updateNetwork] Starting update for ID=%s\n", d.ID)
 	var respBody struct {
 		Meta meta      `json:"meta"`
 		Data []Network `json:"data"`
@@ -667,25 +665,16 @@ func (c *ApiClient) updateNetwork(
 		&respBody,
 	)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "[DEBUG updateNetwork] do() returned error: %v\n", err)
 		return nil, err
 	}
-
-	fmt.Fprintf(os.Stderr, "[DEBUG updateNetwork] PUT success, respBody.Data length=%d\n", len(respBody.Data))
 
 	// UDM SE API returns empty data array on successful PUT
 	// In that case, fetch the updated resource via GET
 	if len(respBody.Data) == 0 {
-		fmt.Fprintf(os.Stderr, "[DEBUG updateNetwork] Empty data, calling getNetwork\n")
-		result, getErr := c.getNetwork(ctx, site, d.ID)
-		if getErr != nil {
-			fmt.Fprintf(os.Stderr, "[DEBUG updateNetwork] getNetwork returned error: %v\n", getErr)
-		}
-		return result, getErr
+		return c.getNetwork(ctx, site, d.ID)
 	}
 
 	if len(respBody.Data) != 1 {
-		fmt.Fprintf(os.Stderr, "[DEBUG updateNetwork] Unexpected data length: %d\n", len(respBody.Data))
 		return nil, &NotFoundError{}
 	}
 
