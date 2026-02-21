@@ -264,3 +264,33 @@ func (c *ApiClient) updateFirewallPolicy(
 
 	return &respBody, nil
 }
+
+// FirewallPolicyBatchReorderRequest represents the request body for
+// the batch-reorder endpoint.
+type FirewallPolicyBatchReorderRequest struct {
+	BeforePredefinedIDs []string `json:"before_predefined_ids"`
+	AfterPredefinedIDs  []string `json:"after_predefined_ids"`
+	SourceZoneID        string   `json:"source_zone_id"`
+	DestinationZoneID   string   `json:"destination_zone_id"`
+}
+
+func (c *ApiClient) batchReorderFirewallPolicies(
+	ctx context.Context,
+	site string,
+	d *FirewallPolicyBatchReorderRequest,
+) ([]FirewallPolicy, error) {
+	var respBody []FirewallPolicy
+
+	err := c.do(
+		ctx,
+		"PUT",
+		fmt.Sprintf("v2/api/site/%s/firewall-policies/batch-reorder", site),
+		d,
+		&respBody,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return respBody, nil
+}

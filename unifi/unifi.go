@@ -283,18 +283,20 @@ func (c *ApiClient) do(
 		}
 	}
 
-	if resp.StatusCode != http.StatusOK {
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		if resp.StatusCode == http.StatusUnauthorized {
 			return &LoginRequiredError{}
 		}
+		// Read raw body for debugging
+		rawBody, _ := io.ReadAll(resp.Body)
 		errBody := struct {
 			Meta meta `json:"meta"`
 			Data []struct {
 				Meta meta `json:"meta"`
 			} `json:"data"`
 		}{}
-		if err = json.NewDecoder(resp.Body).Decode(&errBody); err != nil {
-			return err
+		if err = json.Unmarshal(rawBody, &errBody); err != nil {
+			return fmt.Errorf("raw error response (%s) for %s %s: %s", strings.TrimSpace(resp.Status), method, url.String(), string(rawBody))
 		}
 		var apiErr error
 		if len(errBody.Data) > 0 && errBody.Data[0].Meta.RC == "error" {
@@ -305,11 +307,12 @@ func (c *ApiClient) do(
 			apiErr = errBody.Meta.error()
 		}
 		return fmt.Errorf(
-			"%w (%s) for %s %s",
+			"%w (%s) for %s %s (body: %s)",
 			apiErr,
 			strings.TrimSpace(resp.Status),
 			method,
 			url.String(),
+			string(rawBody),
 		)
 	}
 

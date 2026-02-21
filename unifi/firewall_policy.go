@@ -26,3 +26,7 @@ func (c *ApiClient) CreateFirewallPolicy(ctx context.Context, site string, d *Fi
 func (c *ApiClient) UpdateFirewallPolicy(ctx context.Context, site string, d *FirewallPolicy) (*FirewallPolicy, error) {
 	return c.updateFirewallPolicy(ctx, site, d)
 }
+
+func (c *ApiClient) BatchReorderFirewallPolicies(ctx context.Context, site string, d *FirewallPolicyBatchReorderRequest) ([]FirewallPolicy, error) {
+	return c.batchReorderFirewallPolicies(ctx, site, d)
+}
