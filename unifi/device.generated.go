@@ -678,6 +678,7 @@ func (dst *DeviceRadioTable) UnmarshalJSON(b []byte) error {
 		AntennaGain         types.Number `json:"antenna_gain"`
 		AntennaID           types.Number `json:"antenna_id"`
 		AssistedRoamingRssi types.Number `json:"assisted_roaming_rssi"`
+		Channel             types.Number `json:"channel"`
 		Ht                  types.Number `json:"ht"`
 		Maxsta              types.Number `json:"maxsta"`
 		MinRssi             types.Number `json:"min_rssi"`
@@ -700,6 +701,9 @@ func (dst *DeviceRadioTable) UnmarshalJSON(b []byte) error {
 	}
 	if val, err := aux.AssistedRoamingRssi.Int64(); err == nil {
 		dst.AssistedRoamingRssi = val
+	}
+	if s := aux.Channel.String(); s != "" {
+		dst.Channel = s
 	}
 	if val, err := aux.Ht.Int64(); err == nil {
 		dst.Ht = val

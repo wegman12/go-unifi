@@ -240,12 +240,6 @@ func (c *ApiClient) do(
 
 	url := c.baseURL.ResolveReference(reqURL)
 
-	// DEBUG: Print request details
-	fmt.Printf("[DEBUG go-unifi] %s %s\n", method, url.String())
-	if reqBytes != nil && len(reqBytes) < 2000 {
-		fmt.Printf("[DEBUG go-unifi] Body: %s\n", string(reqBytes))
-	}
-
 	req, err := retryablehttp.NewRequestWithContext(ctx, method, url.String(), reqReader)
 	if err != nil {
 		return fmt.Errorf("unable to create request: %s %s %w", method, relativeURL, err)
@@ -266,9 +260,6 @@ func (c *ApiClient) do(
 		return fmt.Errorf("unable to perform request: %s %s %w", method, relativeURL, err)
 	}
 	defer resp.Body.Close()
-
-	// DEBUG: Print response status
-	fmt.Printf("[DEBUG go-unifi] Response: %d %s\n", resp.StatusCode, resp.Status)
 
 	if resp.StatusCode == http.StatusNotFound {
 		t := reflect.TypeOf(respBody)
